@@ -1,0 +1,51 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include "queue.h"
+
+
+void queue_init(Queue *q){
+    q->size = 0;
+    q->start = NULL;
+    q->end = NULL;
+}
+
+Status queue_push(Queue *q, double val){
+    Node *node = malloc(sizeof(*node));  // выделили память под ноду
+    if (node == NULL){
+        return error;
+    }
+
+    node->value = val;
+    node->next = NULL;
+
+    if (q->end == NULL){
+        q->start = node;
+    }
+    else{
+        q->end->next = node;
+    }
+
+    q->size = q->size + 1;
+    q->end = node;
+    return ok;
+}
+
+Status queue_pop(Queue *q, double *val){
+    Node *node = q->start;
+    if (node == NULL){
+        return error;
+    }
+    *val = node->value;
+    q->start = node->next;
+    if (q->start == NULL){
+        q->end = NULL;
+    }
+    free(node);
+    q->size = q->size - 1;
+    return ok;
+}
+
+void queue_clear(Queue *q){
+    double dummy;
+    while (queue_pop(q, &dummy)){};
+}
