@@ -1,11 +1,7 @@
 #ifndef QUEUE_H
 #define QUEUE_H
 
-// статус коды
-typedef enum{
-    ok, // 0
-    error // 1
-} Status;
+#include "status.h"
 
 // структурки
 typedef struct Node{
@@ -22,6 +18,7 @@ typedef struct{
 // функции
 void queue_init(Queue *q);
 Status queue_push(Queue *q, double val);
+void append_node(Queue *q, Node *node);
 Status queue_pop(Queue *q, double *val);
 void queue_clear(Queue *q);
 
