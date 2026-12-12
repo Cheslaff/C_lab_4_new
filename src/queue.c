@@ -17,6 +17,7 @@ Status queue_push(Queue *q, double val){
 
     node->value = val;
     node->next = NULL;
+    node->prev = q->end;
 
     if (q->end == NULL){
         q->start = node;
@@ -32,6 +33,8 @@ Status queue_push(Queue *q, double val){
 
 void append_node(Queue *q, Node *node){
     node->next = NULL;
+    node->prev = q->end;
+
     if (q->end == NULL){
         q->start = node;
     }
@@ -52,10 +55,32 @@ Status queue_pop(Queue *q, double *val){
     if (q->start == NULL){
         q->end = NULL;
     }
+    else{
+        q->start->prev = NULL;
+    }
     free(node); // т.к нода удалена, то чистим память
     q->size = q->size - 1;
     return ok;
 }
+
+
+void concat(Queue *a, Queue *b){
+    if (b->start == NULL){
+        return;
+    }
+    if (a->end == NULL){
+        a->start = b->start;
+        b->start->prev = NULL;
+    }
+    else{
+        a->end->next = b->start;
+        b->start->prev = a->end;
+    }
+    a->end = b->end;
+    a->size += b->size;
+    queue_init(b);
+}
+
 
 void queue_clear(Queue *q){
     double dummy;
