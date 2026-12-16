@@ -9,21 +9,27 @@
 
 char line[LINE_SIZE];
 
+static void queue_clear(Queue *q){
+    double dummy;
+    while (queue_pop(q, &dummy) == 0){}
+}
+
 int main(int argc, char *argv[]){
-    Queue queue, sorted;
+    Queue queue = {NULL, NULL};
+    Queue sorted = {NULL, NULL};
     StatusIO status;
-    queue_init(&queue);
-    queue_init(&sorted);
 
     if (argc > 1){
         if (argc != 3 || strcmp(argv[1], "--file") != 0){
             printf("Неправильное использование\n");
-            return error;
+            return 1;
         }
         status = file_load(argv[2], &queue, &sorted);
         if (status != io_ok){
             printf("Ошибка: %s\n", io_message(status));
-            return error;
+            queue_clear(&queue);
+            queue_clear(&sorted);
+            return 1;
         }
         printf("Исходная последовательность: ");
         print_queue(stdout, &queue);
@@ -31,7 +37,7 @@ int main(int argc, char *argv[]){
         print_queue(stdout, &sorted);
         queue_clear(&queue);
         queue_clear(&sorted);
-        return ok;
+        return 0;
     }
 
     // базовая работа без аргументоу
@@ -49,6 +55,7 @@ int main(int argc, char *argv[]){
 
         if (status != io_ok){
             printf("Ошибка: %s\n", io_message(status));
+            queue_clear(&queue);
         }
         else{
             print_queue(stdout, &queue);
@@ -72,5 +79,5 @@ int main(int argc, char *argv[]){
         }
     }
 
-    return ok;
+    return 0;
 }

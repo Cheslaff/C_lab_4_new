@@ -1,9 +1,8 @@
-#include "io.h"
-#include "status.h"
-#include "queue.h"
 #include <ctype.h>
 #include <math.h>
 #include <stdlib.h>
+#include "io.h"
+
 
 char *io_message(StatusIO status)
 {
@@ -24,9 +23,10 @@ char *io_message(StatusIO status)
     return "неизвестная ошибка";
 }
 
+
 StatusIO print_queue(FILE *out_stream, Queue *q){
     for (Node *n = q->start; n != NULL; n = n->next){
-        if (fprintf(out_stream, "%.17g ", n->value) < 0){
+        if (fprintf(out_stream, "%.15g ", n->value) < 0){
             return io_file_;
         }
     }
@@ -37,7 +37,7 @@ StatusIO print_queue(FILE *out_stream, Queue *q){
 }
 
 StatusIO read_line(FILE *stream, char *str, unsigned int size){
-    int i = 0;
+    unsigned int i = 0;
     int c;
 
     while((c = fgetc(stream)) != EOF && c != '\n'){
@@ -47,7 +47,7 @@ StatusIO read_line(FILE *stream, char *str, unsigned int size){
         i++;
     }
 
-    if (c == EOF){
+    if (c == EOF && i == 0){
         return io_eof;
     }
     if (i > size - 1){
@@ -62,6 +62,7 @@ StatusIO parse_numbers(char *str, Queue *q){
     char *end;
     double val;
     StatusIO status = io_ok;
+    unsigned int count = 0;
 
     while (status == io_ok){
         while (isspace((unsigned char)*p)){
@@ -76,17 +77,21 @@ StatusIO parse_numbers(char *str, Queue *q){
         if (end == p || (*end != '\0' && !isspace((unsigned char)*end)) || !isfinite(val)){
             status = io_bad_num;
         }
-        else if (q->size >= MAX_NUMBERS || queue_push(q, val) == error){
+        else if (count >= MAX_NUMBERS || queue_push(q, val) != 0){
             status = io_many;
+        }
+        else{
+            count++;
         }
         p = end;
     }
 
-    if (status == io_ok && q->size == 0){
+    if (status == io_ok && count == 0){
         status = io_bad_num;
     }
     if (status != io_ok){
-        queue_clear(q);
+        double dummy;
+        while (queue_pop(q, &dummy) == 0){}
     }
     return status;
 }

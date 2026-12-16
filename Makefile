@@ -18,4 +18,3 @@ src/fileio.o: src/fileio.c
 
 src/sort.o: src/sort.c
 	gcc $(CFLAGS) -c src/sort.c -o src/sort.o
-

@@ -1,9 +1,9 @@
 #ifndef IO_H
 #define IO_H
 
+# include <stdio.h>
 #include "status.h"
 #include "queue.h"
-# include <stdio.h>
 
 char *io_message(StatusIO status);
 StatusIO read_line(FILE *stream, char *str, unsigned int size);

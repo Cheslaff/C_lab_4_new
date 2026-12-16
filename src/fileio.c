@@ -2,6 +2,13 @@
 #include <string.h>
 #include "fileio.h"
 
+
+static void queue_clear(Queue *q){
+    double dummy;
+    while (queue_pop(q, &dummy) == 0){}
+}
+
+
 StatusIO write_row(char *path, char *mode, char *prefix, Queue *q){
     StatusIO status;
     FILE *file = fopen(path, mode);
@@ -23,7 +30,7 @@ StatusIO write_row(char *path, char *mode, char *prefix, Queue *q){
 
 StatusIO load_row(FILE *file, char *prefix, Queue *q){
     char line[LINE_SIZE];
-    unsigned int n = strlen(prefix);
+    unsigned int n = (unsigned int)strlen(prefix);
 
     if (read_line(file, line, sizeof(line)) != io_ok){
         return io_file_;
@@ -48,7 +55,7 @@ StatusIO file_append(char *path, Queue *q){
 
 StatusIO file_load(char *path, Queue *og, Queue *sorted){
     FILE *file = fopen(path, "r");
-    Status status;
+    StatusIO status;
     if (file == NULL){
         return io_file_;
     }

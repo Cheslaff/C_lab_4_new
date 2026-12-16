@@ -4,6 +4,6 @@
 #include "queue.h"
 
 void select_sort(Queue *q);
-void quick_sort(Queue *q);
+// void quick_sort(Queue *q);
 
 #endif
