@@ -1,20 +1,19 @@
+CFLAGS = -Iinclude -O2
+
 OBJS = src/main.o src/queue.o src/io.o src/fileio.o src/sort.o
-CFLAGS = -Iinclude
+BENCH_OBJS = src/bench.o src/queue.o src/io.o src/sort.o
 
 lab4: $(OBJS)
-	gcc $(OBJS) -o lab4
+	gcc $^ -o $@
 
-src/main.o: src/main.c
-	gcc $(CFLAGS) -c src/main.c -o src/main.o
+bench: $(BENCH_OBJS)
+	gcc $^ -o $@
 
-src/queue.o: src/queue.c
-	gcc $(CFLAGS) -c src/queue.c -o src/queue.o
+src/%.o: src/%.c
+	gcc $(CFLAGS) -c $< -o $@
 
-src/io.o: src/io.c
-	gcc $(CFLAGS) -c src/io.c -o src/io.o
+bench_run: bench
+	@mkdir -p results
+	python3 bench.py
 
-src/fileio.o: src/fileio.c
-	gcc $(CFLAGS) -c src/fileio.c -o src/fileio.o
-
-src/sort.o: src/sort.c
-	gcc $(CFLAGS) -c src/sort.c -o src/sort.o
+.PHONY: bench_run

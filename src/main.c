@@ -18,6 +18,7 @@ int main(int argc, char *argv[]){
     Queue queue = {NULL, NULL};
     Queue sorted = {NULL, NULL};
     StatusIO status;
+    int repeat = 0;
 
     if (argc > 1){
         if (argc != 3 || strcmp(argv[1], "--file") != 0){
@@ -61,7 +62,7 @@ int main(int argc, char *argv[]){
             print_queue(stdout, &queue);
             status = file_save(RES_FILE, &queue);
 
-            select_sort(&queue);
+            quick_sort(&queue);
             print_queue(stdout, &queue);
             if (status == io_ok){
                 status = file_append(RES_FILE, &queue);
@@ -74,7 +75,34 @@ int main(int argc, char *argv[]){
 
         printf("Повторить? (y/n): ");
         fflush(stdout);
-        if (read_line(stdin, line, sizeof(line)) != io_ok || strcmp(line, "y") != 0){
+        
+        while (1){
+            status = read_line(stdin, line, sizeof(line));
+
+            if (status == io_eof){
+                repeat = 0;
+                break;
+            }
+            if (status == io_ok && strcmp(line, "y") == 0){
+                repeat = 1;
+                break;
+            }
+            if (status == io_ok && strcmp(line, "n") == 0){
+                repeat = 0;
+                break;
+            }
+
+            if (status == io_long){
+                printf("Ошибка: %s\n", io_message(status));
+            }
+            else{
+                printf("Некорректный ввод, введите 'y' или 'n'\n");
+            }
+            printf("Повторить? (y/n): ");
+            fflush(stdout);
+        }
+
+        if (!repeat){
             break;
         }
     }
